@@ -1,0 +1,40 @@
+import("//build/ohos.gni")
+
+ohos_prebuilt_etc("init.px30_evb.cfg") {
+  source = "init.px30_evb.cfg"
+  part_name = "rockchip_products"
+  install_images = [ chipset_base_dir ]
+  install_enable = true
+}
+
+ohos_prebuilt_etc("init.px30_evb.usb.cfg") {
+  source = "init.px30_evb.usb.cfg"
+  part_name = "rockchip_products"
+  install_images = [ chipset_base_dir ]
+  install_enable = true
+}
+
+ohos_prebuilt_etc("fstab.px30_evb") {
+  source = "fstab.px30_evb"
+  part_name = "rockchip_products"
+  install_images = [ chipset_base_dir ]
+  install_enable = true
+}
+
+
+ohos_prebuilt_etc("px30_evb.para") {
+  source = "px30_evb.para"
+  module_install_dir = "etc/param"
+  part_name = "rockchip_products"
+  install_images = [ chipset_base_dir ]
+  install_enable = true
+}
+
+group("init_configs") {
+  deps = [
+    ":fstab.px30_evb",
+    ":init.px30_evb.cfg",
+    ":init.px30_evb.usb.cfg",
+    ":px30_evb.para",
+  ]
+}

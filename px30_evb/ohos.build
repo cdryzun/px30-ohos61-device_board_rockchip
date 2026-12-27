@@ -1,0 +1,23 @@
+{
+    "subsystem": "device_px30_evb",
+    "parts": {
+        "device_px30_evb": {
+            "module_list": [],
+            "test_list": [],
+            "inner_kits": []
+        },
+        "rockchip_products": {
+            "module_list": [
+                "//device/board/rockchip/${device_name}:px30_evb_group",
+                "//vendor/rockchip/${product_name}/bluetooth:libbt_vendor",
+                "//vendor/rockchip/${product_name}/bluetooth:BCM4343A1.hcd",
+                "//device/board/rockchip/${device_name}/camera/vdi_impl/v4l2:camera_board_vdi_impl"
+            ],
+            "test_list": [
+                "//kernel/linux/build/test:linuxkerneltest",
+                "//device/board/rockchip/${device_name}/camera/vdi_impl/v4l2:camera_board_test"
+            ],
+            "inner_kits": []
+        }
+    }
+}

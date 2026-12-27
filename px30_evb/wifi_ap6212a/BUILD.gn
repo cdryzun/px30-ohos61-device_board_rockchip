@@ -1,0 +1,50 @@
+import("//build/ohos.gni")
+
+ohos_prebuilt_etc("fw_bcmdhd.bin") {
+  source = "fw_bcmdhd.bin"
+  install_images = [ chipset_base_dir ]
+  relative_install_dir = "firmware"
+  part_name = "rockchip_products"
+  install_enable = true
+}
+
+ohos_prebuilt_etc("fw_bcm43438a1.bin") {
+  source = "fw_bcm43438a1.bin"
+  install_images = [ chipset_base_dir ]
+  relative_install_dir = "firmware"
+  part_name = "rockchip_products"
+  install_enable = true
+}
+
+ohos_prebuilt_etc("nvram.txt") {
+  source = "nvram.txt"
+  install_images = [ chipset_base_dir ]
+  relative_install_dir = "firmware"
+  part_name = "rockchip_products"
+  install_enable = true
+}
+
+ohos_prebuilt_etc("nvram_ap6212a.txt") {
+  source = "nvram_ap6212a.txt"
+  install_images = [ chipset_base_dir ]
+  relative_install_dir = "firmware"
+  part_name = "rockchip_products"
+  install_enable = true
+}
+
+ohos_prebuilt_etc("resolv.conf") {
+  source = "resolv.conf"
+  install_images = [ "system" ]
+  part_name = "rockchip_products"
+  install_enable = true
+}
+
+group("ap6212a") {
+  deps = [
+    ":fw_bcmdhd.bin",
+    ":fw_bcm43438a1.bin",
+    ":nvram.txt",
+    ":nvram_ap6212a.txt",
+    ":resolv.conf",
+  ]
+}

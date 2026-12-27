@@ -1,0 +1,239 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
+ */
+
+/dts-v1/;
+#include "px30.dtsi"
+#include "rk3326-ohos.dtsi"
+#include "px30-evb-ddr3-v10.dtsi"
+
+/ {
+	model = "Rockchip linux PX30 evb ddr3 board";
+	compatible = "rockchip,px30-evb-ddr3-v10-linux", "rockchip,px30";
+
+	/delete-node/ test-power;
+	/delete-node/ rk809-sound;
+
+	rk809_sound_simple: rk809-sound-simple {
+		compatible = "simple-audio-card";
+		simple-audio-card,format = "i2s";
+		simple-audio-card,name = "rockchip-rk809";
+		simple-audio-card,mclk-fs = <256>;
+		status = "okay";
+
+		simple-audio-card,cpu {
+			sound-dai = <&i2s1_2ch>;
+		};
+
+		simple-audio-card,codec {
+			sound-dai = <&rk809_codec>;
+		};
+	};
+};
+
+&dsi {
+	status = "okay";
+
+	panel@0 {
+		compatible = "sitronix,st7703", "simple-panel-dsi";
+		reg = <0>;
+		power-supply = <&vcc3v3_lcd>;
+		backlight = <&backlight>;
+		prepare-delay-ms = <2>;
+		reset-delay-ms = <1>;
+		init-delay-ms = <20>;
+		enable-delay-ms = <120>;
+		disable-delay-ms = <50>;
+		unprepare-delay-ms = <20>;
+
+		width-mm = <68>;
+		height-mm = <121>;
+
+		dsi,flags = <(MIPI_DSI_MODE_VIDEO | MIPI_DSI_MODE_VIDEO_BURST |
+			      MIPI_DSI_MODE_LPM | MIPI_DSI_MODE_NO_EOT_PACKET)>;
+		dsi,format = <MIPI_DSI_FMT_RGB888>;
+		dsi,lanes = <4>;
+
+		panel-init-sequence = [
+			05 fa 01 11
+			39 00 04 b9 f1 12 83
+			39 00 1c ba 33 81 05 f9 0e 0e 00 00 00
+				 00 00 00 00 00 44 25 00 91 0a
+				 00 00 02 4f 01 00 00 37
+			15 00 02 b8 25
+			39 00 04 bf 02 11 00
+			39 00 0b b3 0c 10 0a 50 03 ff 00 00 00
+				 00
+			39 00 0a c0 73 73 50 50 00 00 08 70 00
+			15 00 02 bc 46
+			15 00 02 cc 0b
+			15 00 02 b4 80
+			39 00 04 b2 c8 12 30
+			39 00 0f e3 07 07 0b 0b 03 0b 00 00 00
+				 00 ff 00 c0 10
+			39 00 0d c1 53 00 1e 1e 77 e1 cc dd 67
+				 77 33 33
+			39 00 07 c6 00 00 ff ff 01 ff
+			39 00 03 b5 09 09
+			39 00 03 b6 87 95
+			39 00 40 e9 c2 10 05 05 10 05 a0 12 31
+				 23 3f 81 0a a0 37 18 00 80 01
+				 00 00 00 00 80 01 00 00 00 48
+				 f8 86 42 08 88 88 80 88 88 88
+				 58 f8 87 53 18 88 88 81 88 88
+				 88 00 00 00 01 00 00 00 00 00
+				 00 00 00 00
+			39 00 3e ea 00 1a 00 00 00 00 02 00 00
+				 00 00 00 1f 88 81 35 78 88 88
+				 85 88 88 88 0f 88 80 24 68 88
+				 88 84 88 88 88 23 10 00 00 1c
+				 00 00 00 00 00 00 00 00 00 00
+				 00 00 00 00 00 30 05 a0 00 00
+				 00 00
+			39 00 23 e0 00 06 08 2a 31 3f 38 36 07
+				 0c 0d 11 13 12 13 11 18 00 06
+				 08 2a 31 3f 38 36 07 0c 0d 11
+				 13 12 13 11 18
+			05 32 01 29
+		];
+
+		panel-exit-sequence = [
+			05 00 01 28
+			05 00 01 10
+		];
+
+		display-timings {
+			native-mode = <&timing0>;
+
+			timing0: timing0 {
+				clock-frequency = <64000000>;
+				hactive = <720>;
+				vactive = <1280>;
+				hfront-porch = <40>;
+				hsync-len = <10>;
+				hback-porch = <40>;
+				vfront-porch = <22>;
+				vsync-len = <4>;
+				vback-porch = <11>;
+				hsync-active = <0>;
+				vsync-active = <0>;
+				de-active = <0>;
+				pixelclk-active = <0>;
+			};
+		};
+
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			port@0 {
+				reg = <0>;
+				panel_in_dsi: endpoint {
+					remote-endpoint = <&dsi_out_panel>;
+				};
+			};
+		};
+	};
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			reg = <1>;
+			dsi_out_panel: endpoint {
+				remote-endpoint = <&panel_in_dsi>;
+			};
+		};
+	};
+};
+
+/* PX30_MINI_EVB_V10_PATCH: RMII output 50MHz clock + HIL UART5 + MIPI camera rails/reset */
+&gmac {
+	phy-supply = <&vcc_3v0>;
+	clock_in_out = "output";
+	assigned-clocks = <&cru SCLK_GMAC>;
+	assigned-clock-parents = <&cru SCLK_GMAC_SRC>;
+	assigned-clock-rates = <50000000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&rmii_pins &mac_refclk_12ma>;
+	snps,reset-gpio = <&gpio2 13 GPIO_ACTIVE_LOW>;
+	snps,reset-active-low;
+	snps,reset-delays-us = <0 50000 50000>;
+	status = "okay";
+};
+
+&uart5 {
+	status = "okay";
+};
+
+
+/* OpenHarmony 6.1 LTS PX30 bringup overrides: disable GPU (CPU SW render) & sdmmc (avoids ttyFIQ0 conflict) */
+&gpu {
+	status = "disabled";
+};
+
+&sdmmc {
+	status = "disabled";
+};
+
+&pinctrl {
+	wireless-bluetooth {
+		uart1_rts_gpio: uart1-rts-gpio {
+			rockchip,pins = <1 RK_PC3 RK_FUNC_GPIO &pcfg_pull_none>;
+		};
+	};
+};
+
+&dsi_dphy {
+	reg = <0x0 0xff2e0000 0x0 0x10000>, <0x0 0xff450000 0x0 0x10000>;
+	reg-names = "phy", "host";
+	clocks = <&pmucru SCLK_MIPIDSIPHY_REF>, <&cru PCLK_MIPIDSIPHY>, <&cru PCLK_MIPI_DSI>;
+	clock-names = "ref", "pclk", "pclk_host";
+	status = "okay";
+};
+
+&pwm1 {
+	pinctrl-names = "active";
+	pinctrl-0 = <&pwm1_pin>;
+	status = "okay";
+};
+
+&rk809 {
+	clocks = <&cru SCLK_I2S1_OUT>;
+	clock-names = "mclk";
+};
+
+&vopb {
+	reg = <0x0 0xff460000 0x0 0x260>, <0x0 0xff460a00 0x0 0x400>;
+	reg-names = "regs", "gamma_lut";
+	rockchip,grf = <&grf>;
+	status = "okay";
+};
+
+&vopb_mmu {
+	rockchip,disable-device-link-resume;
+	status = "okay";
+};
+
+&vopl {
+	reg = <0x0 0xff470000 0x0 0x1fc>, <0x0 0xff470a00 0x0 0x400>;
+	reg-names = "regs", "gamma_lut";
+	rockchip,grf = <&grf>;
+	status = "okay";
+};
+
+&vopl_mmu {
+	rockchip,disable-device-link-resume;
+	status = "okay";
+};
+
+&uart1 {
+	/delete-property/ dmas;
+	/delete-property/ dma-names;
+};
+
+&route_dsi {
+	status = "disabled";
+};
