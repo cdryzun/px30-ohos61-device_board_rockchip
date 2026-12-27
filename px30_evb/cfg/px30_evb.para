@@ -1,5 +1,5 @@
 # PX30 MINI EVB runtime CPU Skia rasterization & Asia/Shanghai time baseline
-const.product.cpu_render=true
+const.product.cpu_render=false
 persist.time.timezone=Asia/Shanghai
 persist.global.is24Hour=true
 persist.time.ntpserver=ntp.ntsc.ac.cn,1.cn.pool.ntp.org,pool.ntp.org

@@ -49,6 +49,7 @@ function copy_and_patch_kernel_source()
     mkdir -p "${KERNEL_SRC_TMP_PATH}" "${KERNEL_OBJ_TMP_PATH}"
     cp -arf "${KERNEL_SOURCE}"/* "${KERNEL_SRC_TMP_PATH}/"
     python3 "${BUILD_SCRIPT_PATH}/kernel/patch_bcmdhd_mac.py" "${KERNEL_SRC_TMP_PATH}/drivers/net/wireless/rockchip_wlan/rkwifi/bcmdhd_wifi6/dhd_linux.c"
+python3 "${BUILD_SCRIPT_PATH}/kernel/patch_panfrost_prime.py" "${KERNEL_SRC_TMP_PATH}"
 cd "${KERNEL_SRC_TMP_PATH}"
 
     bash "${ROOT_DIR}/drivers/hdf_core/adapter/khdf/linux/patch_hdf.sh" "${ROOT_DIR}" "${KERNEL_SRC_TMP_PATH}" "${KERNEL_PATCH_PATH}" "rk3568"
