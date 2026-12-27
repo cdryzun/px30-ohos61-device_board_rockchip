@@ -78,6 +78,13 @@ if o in s: open(p,"w").write(s.replace(o,n,1))
         fi
     done
 
+    # Stage 2 NetCam patches (SCLK_MAC_REFOUT, OV5695 pwdn/id, RKISP1 private UAPI)
+    for np in "${BUILD_SCRIPT_PATH}/kernel/patches/"000*.patch; do
+        if [ -f "$np" ] && patch -p1 --dry-run -s -N < "$np" 2>/dev/null; then
+            patch -p1 -N < "$np"
+        fi
+    done
+
     cp -rf "${BUILD_SCRIPT_PATH}/kernel/logo"* "${KERNEL_SRC_TMP_PATH}/"
     cp -rf "${BUILD_SCRIPT_PATH}/kernel/dts/"* "${KERNEL_SRC_TMP_PATH}/arch/arm64/boot/dts/rockchip/"
     if ! grep -q "px30-evb-ddr3-v10-ohos.dtb" "${KERNEL_SRC_TMP_PATH}/arch/arm64/boot/dts/rockchip/Makefile"; then

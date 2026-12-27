@@ -40,9 +40,9 @@ static int32_t CaptureInitImpl(struct AlsaCapture* captureIns)
     SndElementItemInit(&priData->ctrlLeftVolume);
     SndElementItemInit(&priData->ctrlRightVolume);
     priData->ctrlLeftVolume.numid = SND_NUMID_DACL_CAPTURE_VOL;
-    priData->ctrlLeftVolume.name = SND_ELEM_DACL_CAPTURE_VOL;
+    priData->ctrlLeftVolume.name = "Master Capture Volume";
     priData->ctrlRightVolume.numid = SND_NUMID_DACR_CAPTURE_VOL;
-    priData->ctrlRightVolume.name = SND_ELEM_DACR_CAPTURE_VOL;
+    priData->ctrlRightVolume.name = "Master Capture Volume";
     CaptureSetPriData(captureIns, (CapturePriData)priData);
 
     return HDF_SUCCESS;
@@ -157,26 +157,21 @@ static int32_t CaptureStartImpl(struct AlsaCapture *captureIns, const struct Aud
     struct AlsaMixerCtlElement mixerItem;
     CHECK_NULL_PTR_RETURN_DEFAULT(captureIns);
 
+    /* Linux 6.6 rk817_codec routes MICL/MICR via DAPM; set nominal 0 dB capture volume & PGA gain */
     SndElementItemInit(&mixerItem);
-    mixerItem.numid = SND_NUMID_CAPUTRE_MIC_PATH;
-    mixerItem.name = SND_ELEM_CAPUTRE_MIC_PATH;
-    mixerItem.value = SND_IN_CARD_MAIN_MIC;
-    SndElementWrite(&captureIns->soundCard, &mixerItem);
-    
+    mixerItem.name = "Master Capture Volume";
+    SndElementWriteInt(&captureIns->soundCard, &mixerItem, 255);
+    SndElementItemInit(&mixerItem);
+    mixerItem.name = "Mic Capture Gain";
+    SndElementWriteInt(&captureIns->soundCard, &mixerItem, 6);
+
     return HDF_SUCCESS;
 }
 
 static int32_t CaptureStopImpl(struct AlsaCapture *captureIns)
 {
-    struct AlsaMixerCtlElement mixerItem;
     CHECK_NULL_PTR_RETURN_DEFAULT(captureIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(&captureIns->soundCard);
-
-    SndElementItemInit(&mixerItem);
-    mixerItem.numid = SND_NUMID_CAPUTRE_MIC_PATH;
-    mixerItem.name = SND_ELEM_CAPUTRE_MIC_PATH;
-    mixerItem.value = SND_IN_CARD_MIC_OFF;
-    SndElementWrite(&captureIns->soundCard, &mixerItem);
     CHECK_NULL_PTR_RETURN_DEFAULT(captureIns->soundCard.pcmHandle);
     snd_pcm_drop(captureIns->soundCard.pcmHandle);
     return HDF_SUCCESS;

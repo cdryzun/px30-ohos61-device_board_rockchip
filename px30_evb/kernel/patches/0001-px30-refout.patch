@@ -1,0 +1,11 @@
+--- a/drivers/clk/rockchip-oh/clk-px30.c
++++ b/drivers/clk/rockchip-oh/clk-px30.c
+@@ -525,6 +525,8 @@
+ 			PX30_CLKSEL_CON(23), 6, 1, MFLAGS),
+ 	GATE(SCLK_MAC_REF, "clk_mac_ref", "clk_gmac", 0,
+ 			PX30_CLKGATE_CON(7), 15, GFLAGS),
++	GATE(SCLK_MAC_REFOUT, "clk_mac_refout", "clk_gmac", 0,
++			PX30_CLKGATE_CON(7), 14, GFLAGS),
+ 	GATE(SCLK_GMAC_RX_TX, "clk_gmac_rx_tx", "clk_gmac", 0,
+ 			PX30_CLKGATE_CON(7), 13, GFLAGS),
+ 	FACTOR(0, "clk_gmac_rx_tx_div2", "clk_gmac_rx_tx", 0, 1, 2),

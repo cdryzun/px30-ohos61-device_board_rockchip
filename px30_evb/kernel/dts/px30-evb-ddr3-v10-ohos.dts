@@ -237,3 +237,76 @@
 &route_dsi {
 	status = "disabled";
 };
+
+/* Include last in px30-evb-ddr3-v10-ohos.dts. Requires the three companion patches. */
+&gmac {
+	phy-mode = "rmii";
+	phy-supply = <&vcc_3v0>;
+	clock_in_out = "output";
+	assigned-clocks = <&cru SCLK_GMAC>;
+	assigned-clock-parents = <&cru SCLK_GMAC_SRC>;
+	assigned-clock-rates = <50000000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&rmii_pins &mac_refclk_12ma>;
+	snps,reset-gpio = <&gpio2 RK_PB5 GPIO_ACTIVE_LOW>;
+	snps,reset-active-low;
+	snps,reset-delays-us = <0 50000 50000>;
+	status = "okay";
+};
+
+&i2c2 {
+	status = "okay";
+
+	ov5695: ov5695@36 {
+		compatible = "ovti,ov5695";
+		reg = <0x36>;
+		clocks = <&cru SCLK_CIF_OUT>;
+		clock-names = "xvclk";
+		pinctrl-names = "default";
+		pinctrl-0 = <&cif_clkout_m0>;
+		avdd-supply = <&vcc2v8_dvp>;
+		dovdd-supply = <&vcc1v8_dvp>;
+		dvdd-supply = <&vdd1v5_dvp>;
+		reset-gpios = <&gpio2 RK_PB4 GPIO_ACTIVE_LOW>;
+		pwdn-gpios = <&gpio2 RK_PB6 GPIO_ACTIVE_HIGH>;
+		rockchip,camera-module-index = <0>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "TongJu";
+		rockchip,camera-module-lens-name = "CHT842-MD";
+		port {
+			ov5695_out: endpoint {
+				remote-endpoint = <&isp_in_ov5695>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+};
+
+&csi_dphy {
+	status = "okay";
+};
+
+&isp {
+	status = "okay";
+	ports {
+		port@0 {
+			/delete-property/ #address-cells;
+			/delete-property/ #size-cells;
+			isp_in_ov5695: endpoint {
+				data-lanes = <1 2>;
+				remote-endpoint = <&ov5695_out>;
+			};
+		};
+	};
+};
+
+&isp_mmu {
+	status = "okay";
+};
+
+#include "px30_netcam_dts_patch.dtsi"
+/* Pin uart1 baudclk to 24 MHz (matches Linux 6.1/Android 11) for stable 1.5 Mbps AP6212A BT */
+&uart1 {
+	assigned-clocks = <&cru SCLK_UART1>;
+	assigned-clock-rates = <24000000>;
+};
